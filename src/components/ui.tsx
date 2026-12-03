@@ -8,7 +8,7 @@ import { Icon, type IconName } from './Icon';
 export const vars = (v: Record<string, string | number | undefined>) => v as CSSProperties;
 
 // ---------- buttons ----------
-type ButtonKind = 'primary' | 'ghost' | 'danger' | 'danger-text' | 'on-plate' | 'default';
+type ButtonKind = 'primary' | 'ghost' | 'danger' | 'danger-text' | 'default';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   kind?: ButtonKind;
