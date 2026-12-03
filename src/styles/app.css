@@ -19,8 +19,6 @@
   --accent-ink: #ffffff;
   --accent-soft: #e1e8fa;
   --plate: #1f4fc4;
-  --plate-ink: #ffffff;
-  --plate-face: #f4f7fd;
   --good: #1f8a58;
   --warn: #a8740a;
   --bad: #c3333f;
@@ -49,7 +47,6 @@
     --accent-ink: #0a1226;
     --accent-soft: #1b2748;
     --plate: #2653c7;
-    --plate-face: #eef3fd;
     --good: #4cc38a;
     --warn: #e0b040;
     --bad: #f06b75;
@@ -73,7 +70,6 @@
   --accent-ink: #0a1226;
   --accent-soft: #1b2748;
   --plate: #2653c7;
-  --plate-face: #eef3fd;
   --good: #4cc38a;
   --warn: #e0b040;
   --bad: #f06b75;
@@ -1100,218 +1096,16 @@ input.input[type='time']::-webkit-date-and-time-value {
   }
 }
 
-/* The one loud element: a bumper-plate blue card with a plate-shaped Done button. */
-.snack-card {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 22px 28px 26px;
-  border-radius: 20px;
-  color: var(--plate-ink);
-  background:
-    radial-gradient(circle at calc(100% - 128px) 58%, transparent 0 118px, rgb(255 255 255 / 0.07) 119px 122px, transparent 123px 176px, rgb(255 255 255 / 0.05) 177px 179px, transparent 180px),
-    linear-gradient(135deg, color-mix(in srgb, var(--plate) 88%, #fff) 0%, var(--plate) 55%, color-mix(in srgb, var(--plate) 80%, #000) 100%);
-}
-.snack-card.thunk {
-  animation: thunk 0.35s ease-out;
-}
-.snack-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-.snack-eyebrow,
-.snack-count {
-  font: 700 13px/1 var(--font-display);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.8;
-}
-.snack-main {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-.snack-text {
-  flex: 1 1 280px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-.snack-name {
-  font: 700 40px/0.95 var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-.snack-rx {
-  font: 700 clamp(52px, 9vw, 92px) / 0.9 var(--font-display);
-  letter-spacing: -0.01em;
-}
-.snack-instr {
-  max-width: 46ch;
-  font-size: 16px;
-  opacity: 0.92;
-}
-.snack-card.is-empty .snack-instr {
-  margin-block: 4px 8px;
-}
-.snack-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  font-size: 14px;
-}
-.snack-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.14);
-  font-weight: 600;
-}
-.snack-status.met {
-  background: rgb(255 255 255 / 0.92);
-  color: var(--plate);
-}
-.snack-last {
-  opacity: 0.8;
-}
-.chips.on-plate .chip {
-  background: rgb(255 255 255 / 0.12);
-  border-color: rgb(255 255 255 / 0.24);
-  color: var(--plate-ink);
-}
-.snack-action {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  margin-inline: auto;
-}
-.snack-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-.btn.on-plate {
-  background: rgb(255 255 255 / 0.12);
-  border-color: rgb(255 255 255 / 0.3);
-  color: var(--plate-ink);
-}
-.btn.on-plate:hover {
-  background: rgb(255 255 255 / 0.22);
-}
-.plate {
-  position: relative;
-  width: 172px;
-  height: 172px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--plate-face) 0 64%, color-mix(in srgb, var(--plate-face) 88%, var(--plate)) 65% 100%);
-  color: var(--plate);
-  box-shadow: 0 10px 24px rgb(0 0 0 / 0.25), inset 0 -4px 0 rgb(0 0 0 / 0.06);
-  cursor: pointer;
-  transition: transform 0.12s ease-out;
-}
-.plate::before {
-  content: '';
-  position: absolute;
-  inset: 16px;
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--plate) 18%, transparent);
-}
-.plate:hover {
-  transform: scale(1.03);
-}
-.plate:active {
-  transform: scale(0.97);
-}
-.plate:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
-}
-.plate-svg {
-  position: absolute;
-  inset: -12px;
-  width: calc(100% + 24px);
-  height: calc(100% + 24px);
-  transform: rotate(-90deg);
-  pointer-events: none;
-}
-.plate-track {
-  fill: none;
-  stroke: rgb(255 255 255 / 0);
-  stroke-width: 3;
-}
-.plate.running .plate-track {
-  stroke: rgb(255 255 255 / 0.2);
-}
-.plate.running .plate-ring {
-  opacity: 1;
-}
-.plate-ring {
-  fill: none;
-  stroke: #fff;
-  opacity: 0;
-  stroke-width: 3;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.2s linear;
-}
-.plate-face {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-}
-.plate-main {
-  font: 700 38px/1 var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-.plate-sub {
-  font-size: 12px;
-  font-weight: 600;
-  opacity: 0.7;
-}
-.plate.ready {
-  animation: pulse 1.1s ease-in-out infinite;
-}
-@media (max-width: 600px) {
-  .snack-card {
-    padding: 18px 18px 22px;
-    border-radius: 18px;
-  }
-  .snack-name {
-    font-size: 32px;
-  }
-  .plate {
-    width: 148px;
-    height: 148px;
-  }
-}
-
 .snack-list {
   display: flex;
   flex-direction: column;
 }
 .snack-row {
+  position: relative;
   display: grid;
-  grid-template-columns: 10px minmax(0, 1fr) auto auto;
+  grid-template-columns: 10px minmax(0, 1fr) auto minmax(32px, auto) auto;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 10px 0;
   border-top: 1px solid var(--line);
 }
@@ -1323,7 +1117,52 @@ input.input[type='time']::-webkit-date-and-time-value {
   margin-top: 0;
 }
 .snack-row-main {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.snack-row-main .entry-sum {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.snack-row .icon-btn {
+  color: var(--plate);
+}
+.btn.snack-countdown {
+  min-width: 52px;
+  padding-inline: 8px;
+  font-variant-numeric: tabular-nums;
+  color: var(--plate);
+}
+/* Countdown bar along the bottom edge of the row while its timer runs. */
+.snack-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--plate);
+  transform-origin: left;
+  transform: scaleX(var(--p));
+  transition: transform 0.2s linear;
+}
+.snack-row.ready .btn.primary {
+  animation: pulse 1.1s ease-in-out infinite;
+}
+.snack-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
 }
 .snack-tally {
   min-width: 34px;
@@ -3439,24 +3278,13 @@ button.wk-set-main {
     opacity: 0;
   }
 }
-@keyframes thunk {
-  0% {
-    transform: none;
-  }
-  35% {
-    transform: translateY(4px) scale(0.992);
-  }
-  100% {
-    transform: none;
-  }
-}
 @keyframes pulse {
   0%,
   100% {
-    box-shadow: 0 10px 24px rgb(0 0 0 / 0.25), 0 0 0 0 rgb(255 255 255 / 0.55);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--plate) 45%, transparent);
   }
   50% {
-    box-shadow: 0 10px 24px rgb(0 0 0 / 0.25), 0 0 0 14px rgb(255 255 255 / 0);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--plate) 0%, transparent);
   }
 }
 @keyframes spin {

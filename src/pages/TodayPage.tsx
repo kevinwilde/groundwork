@@ -14,16 +14,16 @@ import { hasPlannedCard, PlannedCard } from '../components/plans/PlannedCard';
 import { usePlanActions } from '../components/plans/usePlanActions';
 import { SampleBanner } from '../components/SampleBanner';
 import { save } from '../components/toast';
-import { Button, Chip, Dot, PageHead, SectionHead, TagChips, vars } from '../components/ui';
+import { Button, Chip, Dot, IconButton, PageHead, SectionHead, vars } from '../components/ui';
 import { useData } from '../data/DataProvider';
 import { useToday } from '../data/hooks';
 import { put } from '../data/ops';
 import type { Entry, Exercise, Snack } from '../db/types';
 import { painColor } from '../lib/colors';
-import { addDays, dayOfMonth, fmtLong, parseDate, relDay, toDateStr, weekStartOf, type DateStr } from '../lib/dates';
+import { addDays, dayOfMonth, fmtLong, parseDate, relDay, weekStartOf, type DateStr } from '../lib/dates';
 import { fmtDuration } from '../lib/format';
 import { uid } from '../lib/ids';
-import { checkinsOn, entriesOn, exerciseColor, latestPain, snackDuration, snackQueue, summarize, tagsOf, typeOf } from '../lib/model';
+import { checkinsOn, entriesOn, exerciseColor, latestPain, snackDuration, snackQueue, summarize, typeOf } from '../lib/model';
 
 export function TodayPage() {
   const t = useToday();
@@ -31,7 +31,6 @@ export function TodayPage() {
     <>
       <PageHead title="Today" eyebrow={fmtLong(t)} />
       <SampleBanner />
-      <SnackCard />
       <div className="today-grid">
         <div className="stack">
           <PlannedCard />
@@ -93,26 +92,22 @@ function chime() {
   }
 }
 
-const R = 46;
-const CIRC = 2 * Math.PI * R;
+// ---------- mini-exercises ----------
+type Timer = { snackId: string; total: number; end: number; key: number };
 
-// ---------- snack card ----------
-function SnackCard() {
+function SnackList() {
   const d = useData();
   const t = useToday();
+  const navigate = useNavigate();
   const modals = useModals();
   const logSnack = useLogSnack();
   const queue = useMemo(() => snackQueue(d, t), [d, t]);
-  const [offset, setOffset] = useState(0);
-  const [timer, setTimer] = useState<{ snackId: string; total: number; end: number; key: number } | null>(null);
+  const [timer, setTimer] = useState<Timer | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [thunk, setThunk] = useState(0);
   const chimed = useRef<number | null>(null);
 
-  const item = queue.length ? queue[offset % queue.length] : null;
-  const running = !!(timer && item && timer.snackId === item.snack.id);
-  const left = running ? Math.max(0, (timer!.end - now) / 1000) : 0;
-  const ready = running && left <= 0;
+  const left = timer ? Math.max(0, (timer.end - now) / 1000) : 0;
+  const ready = !!timer && left <= 0;
 
   useEffect(() => {
     if (!timer || ready) return;
@@ -127,124 +122,8 @@ function SnackCard() {
     }
   }, [ready, timer]);
 
-  if (!item) {
-    return (
-      <section className="snack-card is-empty" aria-label="Movement snack">
-        <div className="snack-eyebrow">Movement snack</div>
-        <h2 className="snack-name">No mini-exercises yet</h2>
-        <p className="snack-instr">Mini-exercises are short things you can do any time, like a 60 second plank. Add one and it shows up here with a button to record it.</p>
-        <div className="snack-buttons">
-          <Button kind="on-plate" icon="plus" onClick={() => modals.open((close) => <SnackDialog onClose={close} />)}>
-            Add a mini-exercise
-          </Button>
-        </div>
-      </section>
-    );
-  }
+  const addSnack = () => modals.open((close) => <SnackDialog onClose={close} />);
 
-  const { snack, ex, stats } = item;
-  const rx = summarize(typeOf(d, ex), snack);
-  const seconds = snackDuration(snack);
-  const countText = snack.perDay ? `${stats.doneToday} of ${snack.perDay} today` : stats.doneToday ? `Done ${stats.doneToday}× today` : 'Not done yet today';
-  const frac = running && timer!.total ? left / timer!.total : 1;
-
-  async function done() {
-    setTimer(null);
-    setOffset(0);
-    setThunk((k) => k + 1);
-    await logSnack(snack, ex, t);
-  }
-
-  return (
-    <section className={clsx('snack-card', thunk > 0 && 'thunk')} key={thunk} aria-label="Movement snack">
-      <div className="snack-top">
-        <span className="snack-eyebrow">Movement snack</span>
-        {queue.length > 1 && (
-          <span className="snack-count">
-            {(offset % queue.length) + 1} of {queue.length}
-          </span>
-        )}
-      </div>
-      <div className="snack-main">
-        <div className="snack-text">
-          <h2 className="snack-name">{ex.name}</h2>
-          <div className="snack-rx">{rx}</div>
-          {snack.instruction && <p className="snack-instr">{snack.instruction}</p>}
-          <div className="snack-meta">
-            <span className={clsx('snack-status', stats.need ? 'todo' : 'met')}>
-              {!stats.need && <Icon name="check" size={14} />}
-              {countText}
-            </span>
-            {stats.last > 0 && <span className="snack-last">last done {relDay(toDateStr(new Date(stats.last)), t)}</span>}
-          </div>
-          <TagChips tags={tagsOf(d, ex)} className="on-plate" />
-        </div>
-        <div className="snack-action">
-          <button type="button" className={clsx('plate', running && 'running', ready && 'ready')} aria-label={`Log ${ex.name}, ${rx}`} onClick={done}>
-            <svg viewBox="0 0 100 100" className="plate-svg" aria-hidden="true">
-              <circle cx="50" cy="50" r={R} className="plate-track" />
-              <circle cx="50" cy="50" r={R} className="plate-ring" strokeDasharray={CIRC.toFixed(2)} strokeDashoffset={running ? CIRC * (1 - frac) : CIRC} />
-            </svg>
-            <span className="plate-face">
-              <span className="plate-main">{running && !ready ? fmtDuration(Math.ceil(left)).replace(' s', '') : 'Done'}</span>
-              <span className="plate-sub">{ready ? 'Time! Tap to log' : running ? 'tap to log early' : 'tap to log'}</span>
-            </span>
-          </button>
-          <div className="snack-buttons">
-            {seconds && !running && (
-              <Button
-                kind="on-plate"
-                size="sm"
-                icon="timer"
-                onClick={() => {
-                  primeAudio();
-                  setNow(Date.now());
-                  setTimer({ snackId: snack.id, total: seconds, end: Date.now() + seconds * 1000, key: Date.now() });
-                }}
-              >
-                Start {fmtDuration(seconds)} timer
-              </Button>
-            )}
-            {running && !ready && (
-              <Button kind="on-plate" size="sm" onClick={() => setTimer(null)}>
-                Stop timer
-              </Button>
-            )}
-            {queue.length > 1 && (
-              <Button
-                kind="on-plate"
-                size="sm"
-                icon="shuffle"
-                onClick={() => {
-                  setTimer(null);
-                  setOffset((o) => o + 1);
-                }}
-              >
-                Another
-              </Button>
-            )}
-            <Button
-              kind="on-plate"
-              size="sm"
-              icon="edit"
-              title="Log a different amount"
-              onClick={() => modals.open((close) => <EntryDialog exerciseId={ex.id} date={t} initial={snack} source="snack" snackId={snack.id} onClose={close} />)}
-            >
-              Adjust
-            </Button>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SnackList() {
-  const d = useData();
-  const t = useToday();
-  const navigate = useNavigate();
-  const logSnack = useLogSnack();
-  const queue = snackQueue(d, t);
   return (
     <section className="card">
       <SectionHead title="Mini-exercises">
@@ -254,24 +133,69 @@ function SnackList() {
       </SectionHead>
       {queue.length ? (
         <div className="snack-list">
-          {queue.map(({ snack, ex, stats }) => (
-            <div className="snack-row" key={snack.id}>
-              <Dot color={exerciseColor(d, ex)} className="entry-dot" />
-              <div className="snack-row-main">
-                <div className="entry-name">{ex.name}</div>
-                <div className="entry-sum">{summarize(typeOf(d, ex), snack)}</div>
+          {queue.map(({ snack, ex, stats }) => {
+            const rx = summarize(typeOf(d, ex), snack);
+            const seconds = snackDuration(snack);
+            const mine = timer?.snackId === snack.id;
+            const frac = mine && timer.total ? 1 - left / timer.total : 0;
+            return (
+              <div className={clsx('snack-row', mine && 'timing', mine && ready && 'ready')} key={snack.id}>
+                <Dot color={exerciseColor(d, ex)} className="entry-dot" />
+                <button
+                  type="button"
+                  className="snack-row-main"
+                  title="Log a different amount"
+                  onClick={() => modals.open((close) => <EntryDialog exerciseId={ex.id} date={t} initial={snack} source="snack" snackId={snack.id} onClose={close} />)}
+                >
+                  <span className="entry-name">{ex.name}</span>
+                  <span className="entry-sum">{snack.instruction ? `${rx} · ${snack.instruction}` : rx}</span>
+                </button>
+                <span className={clsx('snack-tally', !stats.need && 'met')} title="Done today">
+                  {snack.perDay ? `${stats.doneToday}/${snack.perDay}` : stats.doneToday ? `${stats.doneToday}×` : '–'}
+                </span>
+                {seconds ? (
+                  mine && !ready ? (
+                    <Button size="sm" className="snack-countdown" title="Stop timer" onClick={() => setTimer(null)}>
+                      {fmtDuration(Math.ceil(left)).replace(' s', 's')}
+                    </Button>
+                  ) : (
+                    <IconButton
+                      icon="timer"
+                      label={`Start ${fmtDuration(seconds)} timer`}
+                      onClick={() => {
+                        primeAudio();
+                        setNow(Date.now());
+                        setTimer({ snackId: snack.id, total: seconds, end: Date.now() + seconds * 1000, key: Date.now() });
+                      }}
+                    />
+                  )
+                ) : (
+                  <span />
+                )}
+                <Button
+                  size="sm"
+                  icon="check"
+                  kind={mine && ready ? 'primary' : 'default'}
+                  aria-label={`Log ${ex.name}, ${rx}`}
+                  onClick={() => {
+                    if (mine) setTimer(null);
+                    void logSnack(snack, ex, t);
+                  }}
+                >
+                  Done
+                </Button>
+                {mine && <span className="snack-progress" style={vars({ '--p': String(frac) })} aria-hidden="true" />}
               </div>
-              <span className={clsx('snack-tally', !stats.need && 'met')} title="Done today">
-                {snack.perDay ? `${stats.doneToday}/${snack.perDay}` : stats.doneToday ? `${stats.doneToday}×` : '–'}
-              </span>
-              <Button size="sm" icon="check" onClick={() => logSnack(snack, ex, t)}>
-                Done
-              </Button>
-            </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
-        <p className="muted">None active.</p>
+        <div className="snack-empty">
+          <p className="muted">Short things you can do any time, like a 60 second plank. Add one to log it from here with a tap.</p>
+          <Button size="sm" icon="plus" onClick={addSnack}>
+            Add a mini-exercise
+          </Button>
+        </div>
       )}
     </section>
   );
