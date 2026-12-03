@@ -101,11 +101,8 @@ export function LogPage() {
 
   const recent = search ? [] : recentExercises(d, 6);
 
-  const sessions = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return d.sessionsSorted;
-    return d.sessionsSorted.filter((s) => s.name.toLowerCase().includes(q) || sessionExercises(d, s).some((x) => x.ex.name.toLowerCase().includes(q)));
-  }, [d, search]);
+  // Searching is for finding an exercise, so sessions step aside while there's a query (like Recent).
+  const sessions = d.sessionsSorted;
 
   function scrollToEditor(focus = true) {
     requestAnimationFrame(() => {
@@ -193,7 +190,7 @@ export function LogPage() {
               New exercise
             </Button>
           </div>
-          {(sessions.length > 0 || !search) && (
+          {!search && (
             <div className="picker-group">
               <div className="picker-label-row">
                 <span className="picker-label">Sessions</span>
