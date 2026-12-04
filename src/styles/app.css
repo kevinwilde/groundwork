@@ -3039,9 +3039,13 @@ button.wk-set-main {
   -webkit-tap-highlight-color: transparent;
   transition: background-color 0.12s, border-color 0.12s, transform 0.08s;
 }
-.wk-tick:hover {
-  border-color: var(--good);
-  color: color-mix(in srgb, var(--good) 45%, transparent);
+/* Touch screens keep :hover on whatever sits under the last tap, so when an exercise collapses the
+   next one's tick would slide under the finger and look half-ticked. Only preview the tick with a mouse. */
+@media (hover: hover) {
+  .wk-tick:hover {
+    border-color: var(--good);
+    color: color-mix(in srgb, var(--good) 45%, transparent);
+  }
 }
 .wk-tick:active {
   transform: scale(0.94);
